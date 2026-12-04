@@ -1,6 +1,6 @@
 
-def generar_pedidos_ropa(archivo_drive="", hoja="", estados_admitidos="", nota="", accion="Generar pedidos (revisión)", fecha_pedido="", columna_fecha="FECHA PEDIDO TIENDA"):
-    import io, re, time, unicodedata
+def generar_pedidos_ropa(archivo_drive="", hoja="", estados_admitidos="", nota="", accion="Generar pedidos (revisión)", fecha_pedido="", columna_fecha="FECHA PEDIDO TIENDA", subir_drive="No", carpeta_destino="1hjATjSexgjFClTyyNgWL4ayvPIY2LReS"):
+    import io, json, re, time, unicodedata
     from collections import defaultdict, OrderedDict
     from copy import copy
     from datetime import datetime
@@ -8,7 +8,7 @@ def generar_pedidos_ropa(archivo_drive="", hoja="", estados_admitidos="", nota="
     out = {"pedido_john_smith": None, "pedido_joma": None, "origen": "", "lineas_leidas": 0,
            "lineas_procesadas": 0, "descartes_por_estado": "", "unidades_john_smith": 0,
            "unidades_joma": 0, "avisos": [], "error": "", "accion": "", "filas_pedido": [],
-           "marcado": "", "filas_no_marcadas": []}
+           "marcado": "", "filas_no_marcadas": [], "subida": ""}
     try:
         import requests
         from openpyxl import load_workbook
@@ -201,6 +201,7 @@ def generar_pedidos_ropa(archivo_drive="", hoja="", estados_admitidos="", nota="
         return out
 
     avisos = out["avisos"]
+    generados = {}
     validas = []
     for it in aceptadas:
         quien = it["jugador"] or "sin nombre"
@@ -357,7 +358,9 @@ def generar_pedidos_ropa(archivo_drive="", hoja="", estados_admitidos="", nota="
                 totales(wb, "John Smith", js_ok)
                 wb.active = 0
                 b = io.BytesIO(); wb.save(b)
-                out["pedido_john_smith"] = Blob.from_contents(contents=b.getvalue(), filename=f"pedido_john_smith_{fecha_archivo}.xlsx", mime_type=XLSX)
+                nombre_js = f"pedido_john_smith_{fecha_archivo}.xlsx"
+                generados[nombre_js] = b.getvalue()
+                out["pedido_john_smith"] = Blob.from_contents(contents=b.getvalue(), filename=nombre_js, mime_type=XLSX)
         out["unidades_john_smith"] = sum(i["q"] for i in js_ok)
 
         # ---------- Joma ----------
@@ -394,7 +397,9 @@ def generar_pedidos_ropa(archivo_drive="", hoja="", estados_admitidos="", nota="
                 totales(wb, "Joma", jm_ok)
                 wb.active = 0
                 b = io.BytesIO(); wb.save(b)
-                out["pedido_joma"] = Blob.from_contents(contents=b.getvalue(), filename=f"pedido_joma_{fecha_archivo}.xlsx", mime_type=XLSX)
+                nombre_jm = f"pedido_joma_{fecha_archivo}.xlsx"
+                generados[nombre_jm] = b.getvalue()
+                out["pedido_joma"] = Blob.from_contents(contents=b.getvalue(), filename=nombre_jm, mime_type=XLSX)
         out["unidades_joma"] = sum(i["q"] for i in jm_ok)
     except Exception as exc:
         out["error"] = str(exc) if "Plantilla" in str(exc) else f"Fallo al rellenar las plantillas: {exc}"
@@ -435,4 +440,61 @@ def generar_pedidos_ropa(archivo_drive="", hoja="", estados_admitidos="", nota="
                 celdas = r.json().get("totalUpdatedCells", 0)
                 out["marcado"] = (f"Marcadas {len(filas_pedido)} líneas como PEDIDO con fecha {fecha_txt} "
                                   f"({celdas} celdas actualizadas).")
+
+    # ---------- Subida a Drive: <carpeta destino>/<YYYYMMDD>/ ----------
+    if compacto(subir_drive) in ("SI", "S", "YES", "TRUE", "1") and generados:
+        try:
+            def dpost(url, **kw):
+                r = requests.post(url, headers={**H, "Content-Type": "application/json"}, timeout=90, **kw)
+                if r.status_code >= 400:
+                    raise RuntimeError(f"HTTP {r.status_code}: {r.text[:200]}")
+                return r.json()
+
+            def dget(url, params=None):
+                r = gget(url, params)
+                if r.status_code >= 400:
+                    raise RuntimeError(f"HTTP {r.status_code}: {r.text[:200]}")
+                return r.json()
+
+            nombre_carpeta = datetime.now().strftime("%Y%m%d")
+            q = (f"mimeType='application/vnd.google-apps.folder' and trashed=false "
+                 f"and name='{nombre_carpeta}' and '{carpeta_destino}' in parents")
+            halladas = dget("https://www.googleapis.com/drive/v3/files",
+                            {"q": q, "fields": "files(id)", "pageSize": 5}).get("files", [])
+            if halladas:
+                carpeta_id = halladas[0]["id"]
+            else:
+                creada = dpost("https://www.googleapis.com/drive/v3/files?fields=id",
+                               json={"name": nombre_carpeta,
+                                     "mimeType": "application/vnd.google-apps.folder",
+                                     "parents": [carpeta_destino]})
+                carpeta_id = creada["id"]
+
+            subidos = []
+            for nombre, contenido in generados.items():
+                frontera = "----tajamar" + str(abs(hash((nombre, len(contenido)))))
+                cuerpo = (
+                    f"--{frontera}\r\n"
+                    f"Content-Type: application/json; charset=UTF-8\r\n\r\n"
+                    f"{json.dumps({'name': nombre, 'parents': [carpeta_id]})}\r\n"
+                    f"--{frontera}\r\n"
+                    f"Content-Type: {XLSX}\r\n\r\n"
+                ).encode("utf-8") + contenido + f"\r\n--{frontera}--\r\n".encode("utf-8")
+                r = requests.post(
+                    "https://www.googleapis.com/upload/drive/v3/files",
+                    params={"uploadType": "multipart", "fields": "id,name,webViewLink"},
+                    headers={**H, "Content-Type": f"multipart/related; boundary={frontera}"},
+                    data=cuerpo, timeout=180,
+                )
+                if r.status_code >= 400:
+                    raise RuntimeError(f"HTTP {r.status_code} al subir {nombre}: {r.text[:200]}")
+                subidos.append(r.json().get("name", nombre))
+            out["subida"] = (f"Subidos {len(subidos)} ficheros a la carpeta {nombre_carpeta}: "
+                             f"{', '.join(subidos)}. "
+                             f"https://drive.google.com/drive/folders/{carpeta_id}")
+        except Exception as exc:
+            out["subida"] = f"No se ha podido subir a Drive: {exc}"
+    elif generados:
+        out["subida"] = "Subida a Drive desactivada."
+
     return out

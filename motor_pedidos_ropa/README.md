@@ -121,6 +121,24 @@ TMPDIR=/home/ubuntu/.tmp python3 pedidos_motor.py \
   --config-dir config
 ```
 
+## Subida a Google Drive
+
+Los Excel se pueden subir a la carpeta `PEDIDOS ROPA` de Drive, dentro de una subcarpeta con la
+fecha del pedido en formato `YYYYMMDD` (la convención que ya usa esa carpeta).
+
+```bash
+python3 pedidos_motor.py --source drive --output-dir salida --config-dir config \
+  --subir-drive --prefijo-fecha-archivo
+```
+
+- `--drive-carpeta-destino` admite un id o un nombre. Por defecto:
+  `1hjATjSexgjFClTyyNgWL4ayvPIY2LReS` (`PEDIDOS ROPA`).
+- `--formato-carpeta-fecha` cambia el formato de la subcarpeta (por defecto `%Y%m%d`).
+- `--prefijo-fecha-archivo` antepone la fecha al nombre, como en
+  `20261204 pedido_john_smith_04-12-2026.xlsx`.
+- Si la subcarpeta ya existe se reutiliza; si un fichero con ese nombre ya está dentro, se
+  actualiza su contenido en vez de duplicarlo.
+
 ## Marcar las líneas como PEDIDO (solo tras el visto bueno)
 
 El marcado es un **segundo paso**, nunca automático: primero se generan los Excel, se revisan

@@ -122,6 +122,92 @@ class GoogleDriveSheetsClient:
         resp = self._request("POST", url, json=body)
         return resp.json()
 
+    def ensure_folder(self, name: str, parent_id: str = "") -> str:
+        """Devuelve el id de la carpeta `name` dentro de `parent_id`, creándola si no existe."""
+        nombre_esc = (name or "").replace("'", "\\'")
+        q = (
+            f"mimeType='application/vnd.google-apps.folder' and trashed=false "
+            f"and name='{nombre_esc}'"
+        )
+        if parent_id:
+            q += f" and '{parent_id}' in parents"
+        resp = self._request(
+            "GET",
+            DRIVE_FILES_URL,
+            params={"q": q, "fields": "files(id,name)", "pageSize": 10, "supportsAllDrives": "true"},
+        )
+        existentes = resp.json().get("files", [])
+        if existentes:
+            return existentes[0]["id"]
+
+        metadatos: Dict[str, Any] = {
+            "name": name,
+            "mimeType": "application/vnd.google-apps.folder",
+        }
+        if parent_id:
+            metadatos["parents"] = [parent_id]
+        creada = self._request(
+            "POST",
+            DRIVE_FILES_URL,
+            params={"fields": "id,name", "supportsAllDrives": "true"},
+            json=metadatos,
+        )
+        return creada.json()["id"]
+
+    def find_file_in_folder(self, name: str, parent_id: str) -> Optional[Dict[str, Any]]:
+        nombre_esc = (name or "").replace("'", "\\'")
+        q = f"name='{nombre_esc}' and trashed=false and '{parent_id}' in parents"
+        resp = self._request(
+            "GET",
+            DRIVE_FILES_URL,
+            params={"q": q, "fields": "files(id,name,webViewLink)", "pageSize": 5, "supportsAllDrives": "true"},
+        )
+        encontrados = resp.json().get("files", [])
+        return encontrados[0] if encontrados else None
+
+    def upload_file(
+        self,
+        contenido: bytes,
+        nombre: str,
+        parent_id: str,
+        mime_type: str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ) -> Dict[str, Any]:
+        """Sube un fichero a `parent_id`. Si ya existe con ese nombre, actualiza su contenido."""
+        existente = self.find_file_in_folder(nombre, parent_id)
+        if existente:
+            url = f"https://www.googleapis.com/upload/drive/v3/files/{existente['id']}"
+            resp = self._request(
+                "PATCH",
+                url,
+                params={"uploadType": "media", "supportsAllDrives": "true", "fields": "id,name,webViewLink"},
+                data=contenido,
+                headers={**self._headers(), "Content-Type": mime_type},
+            )
+            datos = resp.json()
+            datos["actualizado"] = True
+            return datos
+
+        metadatos = {"name": nombre, "parents": [parent_id]}
+        frontera = "----tajamar" + str(abs(hash((nombre, len(contenido)))))
+        cuerpo = (
+            f"--{frontera}\r\n"
+            f"Content-Type: application/json; charset=UTF-8\r\n\r\n"
+            f"{json.dumps(metadatos)}\r\n"
+            f"--{frontera}\r\n"
+            f"Content-Type: {mime_type}\r\n\r\n"
+        ).encode("utf-8") + contenido + f"\r\n--{frontera}--\r\n".encode("utf-8")
+
+        resp = self._request(
+            "POST",
+            "https://www.googleapis.com/upload/drive/v3/files",
+            params={"uploadType": "multipart", "supportsAllDrives": "true", "fields": "id,name,webViewLink"},
+            data=cuerpo,
+            headers={**self._headers(), "Content-Type": f"multipart/related; boundary={frontera}"},
+        )
+        datos = resp.json()
+        datos["actualizado"] = False
+        return datos
+
     def download_sheet_as_xlsx(
         self,
         spreadsheet_id: str,

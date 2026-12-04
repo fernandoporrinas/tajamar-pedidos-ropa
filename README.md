@@ -26,6 +26,14 @@ configuraciones y los informes de texto/JSON.
 python3 pedidos_motor.py --source drive --output-dir salida --config-dir config --estado-permitido Pedir
 ```
 
+## Subida a Google Drive
+
+Con `subir_drive="Sí"` el agente sube los dos Excel a la carpeta `PEDIDOS ROPA` de Drive, dentro de
+una subcarpeta con la fecha en formato `YYYYMMDD`. Si la subcarpeta ya existe se reutiliza.
+
+- `carpeta_destino` por defecto: `1hjATjSexgjFClTyyNgWL4ayvPIY2LReS` (`PEDIDOS ROPA`).
+- Devuelve en `subida` el enlace de la carpeta y los nombres subidos.
+
 ## Marcado como PEDIDO
 
 El marcado de la hoja de entrada es un **segundo paso**, nunca automático:

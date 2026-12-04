@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 from collections import defaultdict
 from copy import copy
 from dataclasses import dataclass
@@ -848,6 +849,7 @@ def generar_archivos(
     fecha_archivo = datetime.now().strftime("%d-%m-%Y")
 
     lineas_no_mapeadas = 0
+    salidas: List[Path] = []
 
     for proveedor, filas in por_proveedor.items():
         cfg_path = map_plantillas.get(proveedor)
@@ -876,6 +878,7 @@ def generar_archivos(
 
         salida_path = output_dir / map_salidas[proveedor].format(fecha=fecha_archivo)
         wb.save(salida_path)
+        salidas.append(salida_path)
 
     informe_path = output_dir / "informe_procesado.txt"
     with informe_path.open("w", encoding="utf-8") as fh:
@@ -930,6 +933,7 @@ def generar_archivos(
         "informe_path": informe_path,
         "input_path": input_path,
         "lineas_no_mapeadas": lineas_no_mapeadas,
+        "salidas": salidas,
     }
 
 
@@ -1037,6 +1041,49 @@ def _ejecutar_marcado(
     return {"simulado": False, "filas": len(filas), "celdas": celdas, "destino": str(input_resuelto)}
 
 
+def _subir_a_drive(
+    args: argparse.Namespace,
+    resultado: Dict[str, Any],
+    fecha_archivo: str,
+) -> Dict[str, Any]:
+    """Sube los Excel generados a <carpeta destino>/<fecha>/."""
+    salidas = resultado.get("salidas") or []
+    if not salidas:
+        return {"error": "No se ha generado ningún Excel que subir."}
+
+    client = GoogleDriveSheetsClient()
+    destino = args.drive_carpeta_destino
+    es_id = bool(re.fullmatch(r"[A-Za-z0-9_-]{20,}", destino or ""))
+    if not es_id:
+        # Se ha pasado un nombre, no un id: se resuelve dentro de la raíz.
+        destino = client.ensure_folder(destino, "")
+
+    nombre_carpeta = datetime.now().strftime(args.formato_carpeta_fecha)
+    carpeta_id = client.ensure_folder(nombre_carpeta, destino)
+
+    subidos = []
+    for ruta in salidas:
+        nombre = ruta.name
+        if args.prefijo_fecha_archivo:
+            nombre = f"{nombre_carpeta} {nombre}"
+        datos = client.upload_file(ruta.read_bytes(), nombre, carpeta_id)
+        subidos.append(
+            {
+                "nombre": datos.get("name", nombre),
+                "id": datos.get("id", ""),
+                "enlace": datos.get("webViewLink", ""),
+                "actualizado": datos.get("actualizado", False),
+            }
+        )
+
+    return {
+        "carpeta": nombre_carpeta,
+        "carpeta_id": carpeta_id,
+        "enlace_carpeta": f"https://drive.google.com/drive/folders/{carpeta_id}",
+        "ficheros": subidos,
+    }
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Convierte una tabla de pedido en Excel por proveedor (John Smith/Joma)."
@@ -1071,6 +1118,27 @@ def parse_args() -> argparse.Namespace:
         "--confirmar-escritura",
         action="store_true",
         help="Escribe de verdad en el origen. Sin esta opción solo simula los cambios",
+    )
+
+    parser.add_argument(
+        "--subir-drive",
+        action="store_true",
+        help="Sube los Excel generados a <carpeta destino>/<fecha>/ en Google Drive",
+    )
+    parser.add_argument(
+        "--drive-carpeta-destino",
+        default="1hjATjSexgjFClTyyNgWL4ayvPIY2LReS",
+        help="Id o nombre de la carpeta contenedora en Drive (por defecto PEDIDOS ROPA)",
+    )
+    parser.add_argument(
+        "--formato-carpeta-fecha",
+        default="%Y%m%d",
+        help="Formato strftime de la subcarpeta con la fecha (por defecto YYYYMMDD)",
+    )
+    parser.add_argument(
+        "--prefijo-fecha-archivo",
+        action="store_true",
+        help="Antepone la fecha al nombre de cada fichero subido (YYYYMMDD nombre.xlsx)",
     )
 
     return parser.parse_args()
@@ -1119,6 +1187,20 @@ def main() -> None:
                 print(f"- Destino: {marcado['destino']}")
             if marcado.get("simulado"):
                 print("- Añade --confirmar-escritura para aplicar los cambios de verdad.")
+
+    if args.subir_drive:
+        try:
+            subida = _subir_a_drive(args, resultado, datetime.now().strftime("%d-%m-%Y"))
+            print("\nSubida a Google Drive:")
+            print(f"- Carpeta: {subida.get('carpeta', '')}")
+            print(f"- Enlace: {subida.get('enlace_carpeta', '')}")
+            for f in subida.get("ficheros", []):
+                estado = "actualizado" if f["actualizado"] else "nuevo"
+                print(f"  · {f['nombre']} ({estado})")
+        except DriveAccessError as exc:
+            print(f"\nNo se ha podido subir a Drive: {exc}")
+        except Exception as exc:
+            print(f"\nNo se ha podido subir a Drive: {exc}")
 
     if avisos:
         print("\nAvisos detectados:")
