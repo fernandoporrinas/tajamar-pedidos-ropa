@@ -26,6 +26,17 @@ configuraciones y los informes de texto/JSON.
 python3 pedidos_motor.py --source drive --output-dir salida --config-dir config --estado-permitido Pedir
 ```
 
+## Marcado como PEDIDO
+
+El marcado de la hoja de entrada es un **segundo paso**, nunca automático:
+
+1. `Generar pedidos (revisión)` — crea los dos Excel y **no escribe** en Drive.
+2. Se revisan los Excel.
+3. `Marcar como PEDIDO` — escribe `PEDIDO` en `ESTADO` y la fecha en `FECHA PEDIDO TIENDA`
+   solo en las líneas que entraron en los pedidos.
+
+Las líneas en `Pedir` que no se mapearon se quedan sin marcar, para no perderlas.
+
 ## Nota de portabilidad
 
 `drive_access.py` y `agente/generar_pedidos_ropa.py` resuelven el token OAuth desde una ruta

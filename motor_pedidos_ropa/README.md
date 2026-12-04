@@ -121,6 +121,25 @@ TMPDIR=/home/ubuntu/.tmp python3 pedidos_motor.py \
   --config-dir config
 ```
 
+## Marcar las líneas como PEDIDO (solo tras el visto bueno)
+
+El marcado es un **segundo paso**, nunca automático: primero se generan los Excel, se revisan
+y solo después se marcan las líneas incluidas.
+
+```bash
+# 1) Simulación: dice qué se marcaría, sin escribir nada
+python3 pedidos_motor.py --source drive --output-dir salida --config-dir config --marcar-pedido
+
+# 2) Escritura real
+python3 pedidos_motor.py --source drive --output-dir salida --config-dir config \
+  --marcar-pedido --confirmar-escritura --fecha-pedido 04/12/2026
+```
+
+- Escribe `PEDIDO` en la columna `ESTADO` y la fecha en `FECHA PEDIDO TIENDA`.
+- Solo marca las líneas que entraron en algún pedido. Las que estaban en `Pedir` pero no se
+  mapearon se quedan como estaban, para no perderlas.
+- Sin `--confirmar-escritura` no se escribe nada.
+
 ## Cómo añadir una prenda nueva
 
 1. Identifica proveedor (John Smith o Joma).

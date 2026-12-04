@@ -7,5 +7,6 @@
   "cantidad": ["CANTIDAD", "Cantidad", "Unidades", "Qty"],
   "nombre_estampar": ["Nombre a estampar", "Nombre Estampar", "Estampación", "Estampacion"],
   "observaciones": ["Observaciones", "Notas", "Comentarios"],
-  "estado": ["ESTADO", "Estado", "Estatus", "Status", "Acción", "Accion"]
+  "estado": ["ESTADO", "Estado", "Estatus", "Status", "Acción", "Accion"],
+  "fecha": ["FECHA PEDIDO TIENDA", "Fecha pedido tienda", "FECHA PEDIDO", "Fecha pedido", "FECHA", "Fecha"]
 }

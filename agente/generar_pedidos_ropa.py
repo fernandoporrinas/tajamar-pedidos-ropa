@@ -1,5 +1,5 @@
 
-def generar_pedidos_ropa(archivo_drive="", hoja="", estados_admitidos="", nota=""):
+def generar_pedidos_ropa(archivo_drive="", hoja="", estados_admitidos="", nota="", accion="Generar pedidos (revisión)", fecha_pedido="", columna_fecha="FECHA PEDIDO TIENDA"):
     import io, re, time, unicodedata
     from collections import defaultdict, OrderedDict
     from copy import copy
@@ -7,7 +7,8 @@ def generar_pedidos_ropa(archivo_drive="", hoja="", estados_admitidos="", nota="
 
     out = {"pedido_john_smith": None, "pedido_joma": None, "origen": "", "lineas_leidas": 0,
            "lineas_procesadas": 0, "descartes_por_estado": "", "unidades_john_smith": 0,
-           "unidades_joma": 0, "avisos": [], "error": ""}
+           "unidades_joma": 0, "avisos": [], "error": "", "accion": "", "filas_pedido": [],
+           "marcado": "", "filas_no_marcadas": []}
     try:
         import requests
         from openpyxl import load_workbook
@@ -31,6 +32,7 @@ def generar_pedidos_ropa(archivo_drive="", hoja="", estados_admitidos="", nota="
         "talla": ["talla", "size"],
         "cantidad": ["cantidad", "unidades", "uds", "qty"],
         "estado": ["estado", "estatus", "status"],
+        "fecha": ["fecha pedido tienda", "fecha pedido", "fecha"],
     }
     JOMA_BLOQUES = [{'id': 'camiseta_reversible', 'nombre_producto': 'CAMISETA REVERSIBLE', 'palabras_clave': ['reversible', 'camiseta reversible'], 'columna_cantidad': 'B', 'columna_talla': 'C', 'fila_inicial': 6, 'fila_final': 14, 'tallas_orden': ['3XL', '2XL', 'XL', 'L', 'M', 'S', 'XS', '2XS', '3XS'], 'sin_talla': False}, {'id': 'pantalon_coleccion_rojo', 'nombre_producto': 'PANTALÓN COLECCIÓN ROJO', 'palabras_clave': ['pantalon entrenamiento', 'pantalon de entrenamiento', 'pantalon calentamiento', 'pantalon de calentamiento', 'pantalon coleccion rojo', 'pantalon coleccion'], 'columna_cantidad': 'E', 'columna_talla': 'F', 'fila_inicial': 6, 'fila_final': 14, 'tallas_orden': ['3XL', '2XL', 'XL', 'L', 'M', 'S', 'XS', '2XS', '3XS'], 'sin_talla': False}, {'id': 'pantalon_nilo', 'nombre_producto': 'PANTALÓN LARGO', 'palabras_clave': ['pantalon largo', 'pantalon largo'], 'columna_cantidad': 'H', 'columna_talla': 'I', 'fila_inicial': 6, 'fila_final': 12, 'tallas_orden': ['XL', 'L', 'M', 'S', 'XS', '2XS', '3XS'], 'sin_talla': False}, {'id': 'mochila', 'nombre_producto': 'Mochila 400235.600', 'palabras_clave': ['mochila'], 'columna_cantidad': 'K', 'columna_talla': '', 'fila_inicial': 6, 'fila_final': 6, 'tallas_orden': [], 'sin_talla': True}, {'id': 'anorak_trivor', 'nombre_producto': 'ANORAK', 'palabras_clave': ['anorak'], 'columna_cantidad': 'N', 'columna_talla': 'O', 'fila_inicial': 6, 'fila_final': 10, 'tallas_orden': ['2XL', 'XL', 'L', 'M'], 'sin_talla': False}, {'id': 'sudadera_olimpiada', 'nombre_producto': 'SUDADERA', 'palabras_clave': ['sudadera'], 'columna_cantidad': 'K', 'columna_talla': 'L', 'fila_inicial': 18, 'fila_final': 26, 'tallas_orden': ['3XL', '2XL', 'XL', 'L', 'M', 'S', 'XS', '2XS', '3XS'], 'sin_talla': False}]
     TALLAS_ORDEN = ["3XL", "2XL", "XL", "L", "M", "S", "XS", "2XS", "3XS"]
@@ -163,6 +165,16 @@ def generar_pedidos_ropa(archivo_drive="", hoja="", estados_admitidos="", nota="
         if c not in col:
             out["error"] = f"Columnas no reconocidas: falta la columna {c.upper()}."
             return out
+
+    # Columna de fecha del pedido: por nombre exacto y, si no existe, por alias.
+    col_fecha = None
+    objetivo_fecha = clave(columna_fecha)
+    for j, k in enumerate(cab):
+        if k == objetivo_fecha:
+            col_fecha = j
+            break
+    if col_fecha is None:
+        col_fecha = col.get("fecha")
 
     estados = [e.strip() for e in txt(estados_admitidos).split(",") if e.strip()] or DEF_ESTADOS
     est_ok = {compacto(e) for e in estados}
@@ -387,4 +399,40 @@ def generar_pedidos_ropa(archivo_drive="", hoja="", estados_admitidos="", nota="
     except Exception as exc:
         out["error"] = str(exc) if "Plantilla" in str(exc) else f"Fallo al rellenar las plantillas: {exc}"
         return out
+
+    # ---------- Marcado como PEDIDO (solo tras el visto bueno a los Excel) ----------
+    filas_pedido = sorted({i["fila"] for i in js_ok} | {i["fila"] for i in jm_ok})
+    out["filas_pedido"] = filas_pedido
+    incluidas = set(filas_pedido)
+    out["filas_no_marcadas"] = [f for f in sorted({i["fila"] for i in aceptadas}) if f not in incluidas]
+
+    es_marcar = compacto(accion).startswith("MARCAR")
+    out["accion"] = "Marcar como PEDIDO" if es_marcar else "Generar pedidos (revisión)"
+
+    if es_marcar:
+        if not filas_pedido:
+            out["marcado"] = "Sin líneas que marcar: no se ha incluido ninguna línea en los pedidos."
+        elif col_fecha is None:
+            out["marcado"] = "No se ha marcado: la hoja no tiene columna de fecha del pedido."
+        else:
+            from openpyxl.utils import get_column_letter
+            letra_estado = get_column_letter(col["estado"] + 1)
+            letra_fecha = get_column_letter(col_fecha + 1)
+            fecha_txt = txt(fecha_pedido) or datetime.now().strftime("%d/%m/%Y")
+            datos = [{"range": f"'{hoja_ped}'!{letra_estado}{f}", "values": [["PEDIDO"]]} for f in filas_pedido]
+            datos += [{"range": f"'{hoja_ped}'!{letra_fecha}{f}", "values": [[fecha_txt]]} for f in filas_pedido]
+            r = requests.post(
+                f"https://sheets.googleapis.com/v4/spreadsheets/{fid}/values:batchUpdate",
+                headers={**H, "Content-Type": "application/json"},
+                json={"valueInputOption": "USER_ENTERED", "data": datos},
+                timeout=90,
+            )
+            if r.status_code == 401:
+                out["marcado"] = "No se ha marcado: el token de Drive no tiene permiso de escritura (HTTP 401)."
+            elif r.status_code >= 400:
+                out["marcado"] = f"No se ha marcado: Google Sheets devolvió HTTP {r.status_code} ({r.text[:200]})."
+            else:
+                celdas = r.json().get("totalUpdatedCells", 0)
+                out["marcado"] = (f"Marcadas {len(filas_pedido)} líneas como PEDIDO con fecha {fecha_txt} "
+                                  f"({celdas} celdas actualizadas).")
     return out

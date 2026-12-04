@@ -105,6 +105,23 @@ class GoogleDriveSheetsClient:
         resp = self._request("GET", url, params={"majorDimension": "ROWS"})
         return resp.json().get("values", [])
 
+    def update_values(
+        self,
+        spreadsheet_id: str,
+        updates: List[Dict[str, Any]],
+        value_input_option: str = "USER_ENTERED",
+    ) -> Dict[str, Any]:
+        """Escribe celdas sueltas con values.batchUpdate.
+
+        `updates` es una lista de {"range": "ESTADO7", "values": [["PEDIDO"]]}.
+        """
+        if not updates:
+            return {"totalUpdatedCells": 0}
+        url = f"{SHEETS_URL}/{spreadsheet_id}/values:batchUpdate"
+        body = {"valueInputOption": value_input_option, "data": updates}
+        resp = self._request("POST", url, json=body)
+        return resp.json()
+
     def download_sheet_as_xlsx(
         self,
         spreadsheet_id: str,

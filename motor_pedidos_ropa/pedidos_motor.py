@@ -30,6 +30,7 @@ CAMPOS_CANONICOS = [
     "nombre_estampar",
     "observaciones",
     "estado",
+    "fecha",
 ]
 
 
@@ -168,6 +169,7 @@ def leer_tabla(
 
     for idx, row in enumerate(data_rows, start=2):
         item = {campo: "" for campo in CAMPOS_CANONICOS}
+        item["_fila"] = idx
         for campo, col_idx in mapeo.items():
             valor = row[col_idx] if col_idx < len(row) else ""
             item[campo] = normalizar_texto(valor)
@@ -931,6 +933,110 @@ def generar_archivos(
     }
 
 
+def _letra_columna(indice: int) -> str:
+    from openpyxl.utils import get_column_letter
+
+    return get_column_letter(indice + 1)
+
+
+def marcar_pedido(
+    client: Any,
+    spreadsheet_id: str,
+    sheet_name: str,
+    filas: List[int],
+    columna_estado: int,
+    columna_fecha: int | None,
+    fecha_pedido: str,
+    estado_nuevo: str = "PEDIDO",
+    simular: bool = True,
+) -> Dict[str, Any]:
+    """Marca como pedidas las filas indicadas: estado nuevo y fecha del pedido."""
+    letra_estado = _letra_columna(columna_estado)
+    updates: List[Dict[str, Any]] = [
+        {"range": f"'{sheet_name}'!{letra_estado}{fila}", "values": [[estado_nuevo]]}
+        for fila in filas
+    ]
+    if columna_fecha is not None:
+        letra_fecha = _letra_columna(columna_fecha)
+        updates.extend(
+            {"range": f"'{sheet_name}'!{letra_fecha}{fila}", "values": [[fecha_pedido]]}
+            for fila in filas
+        )
+
+    if simular:
+        return {"simulado": True, "filas": len(filas), "celdas": len(updates), "updates": updates}
+
+    respuesta = client.update_values(spreadsheet_id, updates)
+    return {
+        "simulado": False,
+        "filas": len(filas),
+        "celdas": len(updates),
+        "celdas_actualizadas": respuesta.get("totalUpdatedCells", 0),
+    }
+
+
+def _ejecutar_marcado(
+    args: argparse.Namespace,
+    resultado: Dict[str, Any],
+    config_dir: Path,
+    origen_meta: Dict[str, Any],
+    input_resuelto: Path,
+) -> Dict[str, Any]:
+    """Marca como pedidas las líneas que entraron en el pedido."""
+    aliases_cfg = cargar_json(config_dir / "columnas.json")
+    rows = _cargar_rows(input_resuelto)
+    if not rows:
+        return {"error": "El origen está vacío; no hay nada que marcar."}
+    headers = [normalizar_texto(h) for h in rows[0]]
+    mapeo, _ = detectar_columnas(headers, aliases_cfg)
+    if "estado" not in mapeo:
+        return {"error": "La hoja no tiene columna ESTADO; no se puede marcar."}
+
+    filas = sorted({int(f["_fila"]) for f in resultado["lectura"].filas_validas})
+    if not filas:
+        return {"error": "No hay líneas válidas que marcar."}
+
+    fecha_pedido = args.fecha_pedido or datetime.now().strftime("%d/%m/%Y")
+    col_estado = mapeo["estado"]
+    col_fecha = mapeo.get("fecha")
+
+    if origen_meta.get("origen") == "drive":
+        drive = origen_meta.get("drive", {}) or {}
+        spreadsheet_id = drive.get("archivo_id", "")
+        hoja = drive.get("hoja", "")
+        if not spreadsheet_id or not hoja:
+            return {"error": "No se pudo resolver el archivo/hoja de Drive para marcar."}
+        client = GoogleDriveSheetsClient()
+        return marcar_pedido(
+            client=client,
+            spreadsheet_id=spreadsheet_id,
+            sheet_name=hoja,
+            filas=filas,
+            columna_estado=col_estado,
+            columna_fecha=col_fecha,
+            fecha_pedido=fecha_pedido,
+            estado_nuevo=args.estado_nuevo,
+            simular=not args.confirmar_escritura,
+        )
+
+    from openpyxl import load_workbook
+
+    wb = load_workbook(input_resuelto)
+    hoja = origen_meta.get("drive", {}).get("hoja") or wb.sheetnames[0]
+    ws = wb[hoja] if hoja in wb.sheetnames else wb.worksheets[0]
+    celdas = 0
+    for fila in filas:
+        ws.cell(row=fila, column=col_estado + 1, value=args.estado_nuevo)
+        celdas += 1
+        if col_fecha is not None:
+            ws.cell(row=fila, column=col_fecha + 1, value=fecha_pedido)
+            celdas += 1
+    if not args.confirmar_escritura:
+        return {"simulado": True, "filas": len(filas), "celdas": celdas, "destino": str(input_resuelto)}
+    wb.save(input_resuelto)
+    return {"simulado": False, "filas": len(filas), "celdas": celdas, "destino": str(input_resuelto)}
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Convierte una tabla de pedido en Excel por proveedor (John Smith/Joma)."
@@ -952,6 +1058,19 @@ def parse_args() -> argparse.Namespace:
         action="append",
         default=None,
         help="Estado permitido (repetible). Por defecto: Pedir",
+    )
+
+    parser.add_argument(
+        "--marcar-pedido",
+        action="store_true",
+        help="Tras generar los Excel, marca en el origen las líneas incluidas como pedidas",
+    )
+    parser.add_argument("--estado-nuevo", default="PEDIDO", help="Estado a escribir al marcar (por defecto PEDIDO)")
+    parser.add_argument("--fecha-pedido", default="", help="Fecha a escribir al marcar (por defecto hoy, DD/MM/AAAA)")
+    parser.add_argument(
+        "--confirmar-escritura",
+        action="store_true",
+        help="Escribe de verdad en el origen. Sin esta opción solo simula los cambios",
     )
 
     return parser.parse_args()
@@ -986,6 +1105,21 @@ def main() -> None:
     print(f"Salida: {output_dir}")
     print(f"Informe: {output_dir / 'informe_procesado.txt'}")
     print(f"Inventario Drive: {output_dir / 'inventario_drive.txt'}")
+
+    if args.marcar_pedido:
+        marcado = _ejecutar_marcado(args, resultado, config_dir, origen_meta, input_resuelto)
+        if marcado.get("error"):
+            print(f"\nNo se ha marcado nada: {marcado['error']}")
+        else:
+            modo = "SIMULACIÓN (sin escribir)" if marcado.get("simulado") else "ESCRITO"
+            print(f"\nMarcado de pedido: {modo}")
+            print(f"- Filas marcadas: {marcado.get('filas', 0)}")
+            print(f"- Celdas afectadas: {marcado.get('celdas', 0)}")
+            if marcado.get("destino"):
+                print(f"- Destino: {marcado['destino']}")
+            if marcado.get("simulado"):
+                print("- Añade --confirmar-escritura para aplicar los cambios de verdad.")
+
     if avisos:
         print("\nAvisos detectados:")
         for aviso in avisos:
