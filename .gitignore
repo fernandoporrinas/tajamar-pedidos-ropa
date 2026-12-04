@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.tmp/
+.abacusai/
+
+motor_pedidos_ropa/salida/*.xlsx
+agente/*.xlsx
+agente/verificacion/*.xlsx

@@ -1,0 +1,33 @@
+# Pedidos de ropa - CD Tajamar (2026/27)
+
+Generación de los dos Excel de pedido a proveedores a partir de la hoja `PEDIDOS ROPA`
+de la escuela de baloncesto, repartiendo las prendas entre **John Smith** y **Joma**.
+
+## Estructura
+
+- `motor_pedidos_ropa/` - motor de negocio: lee el origen (Drive o Excel local), filtra por
+  estado, reparte por proveedor y rellena las plantillas reales conservando el formato.
+  Ver `motor_pedidos_ropa/README.md` para el detalle de esquema, alias de columnas y mapeo
+  de `ITEM` a bloques de plantilla.
+- `agente/` - script que ejecuta el agente (`generar_pedidos_ropa.py`) y sus salidas de
+  verificación.
+
+## Salidas
+
+- `pedido_john_smith_DD-MM-AAAA.xlsx`
+- `pedido_joma_DD-MM-AAAA.xlsx`
+
+Los Excel generados no se versionan (ver `.gitignore`); sí se versionan el código, las
+configuraciones y los informes de texto/JSON.
+
+## Ejecución del motor
+
+```bash
+python3 pedidos_motor.py --source drive --output-dir salida --config-dir config --estado-permitido Pedir
+```
+
+## Nota de portabilidad
+
+`drive_access.py` y `agente/generar_pedidos_ropa.py` resuelven el token OAuth desde una ruta
+fija de Linux (`/home/ubuntu/.config/abacusai_auth_secrets.json`). Para ejecutarlos en otro
+entorno hay que ajustar esa ruta.

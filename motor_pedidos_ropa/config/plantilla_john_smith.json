@@ -1,0 +1,151 @@
+{
+  "proveedor": "John Smith",
+  "usar_plantilla": true,
+  "ruta_plantilla": "/home/ubuntu/Uploads/MODELO_BASKET_ROPA JOHN SMITH (1).xlsx",
+  "hoja": "Hoja 1",
+  "normalizacion_tallas": {
+    "XXS": "2XS",
+    "XXXS": "3XS",
+    "ÚNICA": "UNICA",
+    "UNICA": "UNICA"
+  },
+  "equipacion": {
+    "fila_inicial": 4,
+    "fila_final": 1000,
+    "columna_dorsal": "A",
+    "bloque_por_defecto": "principal",
+    "selector_prenda": [
+      {
+        "si_contiene": "roja",
+        "bloque": "principal"
+      },
+      {
+        "si_contiene": "rojo",
+        "bloque": "principal"
+      },
+      {
+        "si_contiene": "blanca",
+        "bloque": "alternativa"
+      },
+      {
+        "si_contiene": "blanco",
+        "bloque": "alternativa"
+      }
+    ],
+    "palabras_camiseta": [
+      "camisetas equipación",
+      "camisetas equipacion",
+      "camiseta equipación",
+      "camiseta equipacion"
+    ],
+    "palabras_pantalon": [
+      "pantalón equipación blanco",
+      "pantalon equipacion blanco",
+      "pantalón equipación rojo",
+      "pantalon equipacion rojo",
+      "pantalón equipación",
+      "pantalon equipacion"
+    ],
+    "bloques": [
+      {
+        "id": "principal",
+        "nombre_producto": "EQUIPACIÓN PRINCIPAL",
+        "columna_cantidad": "B",
+        "columna_talla": "",
+        "fila_inicial": 4,
+        "fila_final": 1000,
+        "tallas_orden": [],
+        "columna_camiseta": "B",
+        "columna_pantalon": "C"
+      },
+      {
+        "id": "alternativa",
+        "nombre_producto": "EQUIPACIÓN ALTERNATIVA",
+        "columna_cantidad": "D",
+        "columna_talla": "",
+        "fila_inicial": 4,
+        "fila_final": 1000,
+        "tallas_orden": [],
+        "columna_camiseta": "D",
+        "columna_pantalon": "E"
+      }
+    ],
+    "palabras_set_completo": [
+      "equipaciones",
+      "equipación blanca",
+      "equipacion blanca",
+      "equipación roja",
+      "equipacion roja"
+    ]
+  },
+  "regla_serigrafia_cubres": {
+    "bloque_con_serigrafia_id": "cubres_con_serigrafia",
+    "bloque_sin_serigrafia_id": "cubres_sin_serigrafia",
+    "equipos_con_serigrafia": [
+      "SUB22 ORO",
+      "SUB22 PLATA",
+      "LIGA VIPS 1ª NACIONAL"
+    ],
+    "alias_equipos_con_serigrafia": [
+      "SUB22 ORO",
+      "SUB22ORO",
+      "SUB22 PLATA",
+      "SUB22PLATA",
+      "LIGA VIPS",
+      "LIGA VIPS 1A NACIONAL",
+      "LIGA VIPS 1ª NACIONAL",
+      "VIPS",
+      "VIPS 1A NACIONAL"
+    ]
+  },
+  "bloques": [
+    {
+      "id": "cubres_sin_serigrafia",
+      "nombre_producto": "CUBRE NEGRO (SIN serigrafía en el pecho)",
+      "palabras_clave": [
+        "cubre de calentamiento",
+        "cubre"
+      ],
+      "columna_cantidad": "H",
+      "columna_talla": "G",
+      "fila_inicial": 4,
+      "fila_final": 24,
+      "tallas_orden": [
+        "3XL",
+        "2XL",
+        "XL",
+        "L",
+        "M",
+        "S",
+        "XS",
+        "2XS",
+        "3XS"
+      ],
+      "sin_talla": false
+    },
+    {
+      "id": "cubres_con_serigrafia",
+      "nombre_producto": "CUBRE NEGRO (con serigrafía DON JOSÉ en el pecho)",
+      "palabras_clave": [
+        "cubre de calentamiento",
+        "cubre"
+      ],
+      "columna_cantidad": "K",
+      "columna_talla": "J",
+      "fila_inicial": 4,
+      "fila_final": 24,
+      "tallas_orden": [
+        "3XL",
+        "2XL",
+        "XL",
+        "L",
+        "M",
+        "S",
+        "XS",
+        "2XS",
+        "3XS"
+      ],
+      "sin_talla": false
+    }
+  ]
+}

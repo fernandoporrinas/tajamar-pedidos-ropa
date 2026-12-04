@@ -1,0 +1,225 @@
+{
+  "run_output": {
+    "pedido_john_smith": {
+      "filename": "pedido_john_smith_04-12-2026.xlsx",
+      "size": 199769
+    },
+    "pedido_joma": {
+      "filename": "pedido_joma_04-12-2026.xlsx",
+      "size": 632067
+    },
+    "origen": "pedido_ejemplo_tajamar.xlsx › Pedidos",
+    "lineas_leidas": 30,
+    "lineas_procesadas": 24,
+    "descartes_por_estado": "6 (NO PEDIR: 4 · RESERVADO: 1 · vacío: 1)",
+    "unidades_john_smith": 20,
+    "unidades_joma": 4,
+    "avisos": [],
+    "error": ""
+  },
+  "paths": {
+    "pedido_john_smith": "/home/ubuntu/template_workbench/verificacion/pedido_john_smith_04-12-2026.xlsx",
+    "pedido_joma": "/home/ubuntu/template_workbench/verificacion/pedido_joma_04-12-2026.xlsx"
+  },
+  "checks": {
+    "nombres": {
+      "pedido_john_smith": {
+        "filename": "pedido_john_smith_04-12-2026.xlsx",
+        "ok_formato": true
+      },
+      "pedido_joma": {
+        "filename": "pedido_joma_04-12-2026.xlsx",
+        "ok_formato": true
+      }
+    },
+    "guiones": {
+      "filas_equipacion_detectadas": 8,
+      "celdas_con_guion": 16,
+      "ejemplos": [
+        {
+          "fila": 4,
+          "columna": "D",
+          "dorsal": 2
+        },
+        {
+          "fila": 4,
+          "columna": "E",
+          "dorsal": 2
+        },
+        {
+          "fila": 5,
+          "columna": "B",
+          "dorsal": 3
+        },
+        {
+          "fila": 5,
+          "columna": "C",
+          "dorsal": 3
+        },
+        {
+          "fila": 6,
+          "columna": "B",
+          "dorsal": 4
+        },
+        {
+          "fila": 6,
+          "columna": "C",
+          "dorsal": 4
+        },
+        {
+          "fila": 7,
+          "columna": "D",
+          "dorsal": 6
+        },
+        {
+          "fila": 7,
+          "columna": "E",
+          "dorsal": 6
+        },
+        {
+          "fila": 8,
+          "columna": "D",
+          "dorsal": 9
+        },
+        {
+          "fila": 8,
+          "columna": "E",
+          "dorsal": 9
+        }
+      ]
+    },
+    "fecha_a1": {
+      "hoja_principal_A1": "Fecha: 04/12/2026",
+      "totales_A1": "Fecha: 04/12/2026",
+      "esperado": "Fecha: 04/12/2026",
+      "ok_principal": true,
+      "ok_totales": true
+    },
+    "tallas_y_dorsal": {
+      "muestras_tallas": [
+        {
+          "fila": 4,
+          "columna": "B",
+          "valor": "2XS",
+          "dorsal": 2
+        },
+        {
+          "fila": 4,
+          "columna": "C",
+          "valor": "2XS",
+          "dorsal": 2
+        },
+        {
+          "fila": 5,
+          "columna": "D",
+          "valor": "XS",
+          "dorsal": 3
+        },
+        {
+          "fila": 5,
+          "columna": "E",
+          "valor": "XS",
+          "dorsal": 3
+        },
+        {
+          "fila": 6,
+          "columna": "D",
+          "valor": "L",
+          "dorsal": 4
+        },
+        {
+          "fila": 6,
+          "columna": "E",
+          "valor": "L",
+          "dorsal": 4
+        },
+        {
+          "fila": 7,
+          "columna": "B",
+          "valor": "S",
+          "dorsal": 6
+        },
+        {
+          "fila": 7,
+          "columna": "C",
+          "valor": "S",
+          "dorsal": 6
+        },
+        {
+          "fila": 8,
+          "columna": "B",
+          "valor": "M",
+          "dorsal": 9
+        },
+        {
+          "fila": 8,
+          "columna": "C",
+          "valor": "M",
+          "dorsal": 9
+        }
+      ],
+      "hay_tallas_texto": true,
+      "ejemplos_dorsal_numero": [
+        {
+          "fila": 4,
+          "dorsal_colA": 2
+        },
+        {
+          "fila": 5,
+          "dorsal_colA": 3
+        },
+        {
+          "fila": 6,
+          "dorsal_colA": 4
+        },
+        {
+          "fila": 7,
+          "dorsal_colA": 6
+        },
+        {
+          "fila": 8,
+          "dorsal_colA": 9
+        },
+        {
+          "fila": 9,
+          "dorsal_colA": 10
+        },
+        {
+          "fila": 10,
+          "dorsal_colA": 11
+        },
+        {
+          "fila": 11,
+          "dorsal_colA": 12
+        }
+      ]
+    },
+    "cubres_serigrafia": {
+      "esperado_GH": {
+        "L": 1,
+        "S": 1,
+        "2XS": 1
+      },
+      "esperado_JK": {
+        "M": 1
+      },
+      "actual_GH": {
+        "L": 1,
+        "S": 1,
+        "2XS": 1
+      },
+      "actual_JK": {
+        "M": 1
+      },
+      "ok_GH": true,
+      "ok_JK": true
+    },
+    "resumen_ok": {
+      "nombres_ok": true,
+      "guiones_ok": true,
+      "fecha_ok": true,
+      "tallas_dorsal_ok": true,
+      "cubres_ok": true
+    }
+  }
+}

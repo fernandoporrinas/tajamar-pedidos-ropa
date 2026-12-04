@@ -1,0 +1,138 @@
+{
+  "proveedor": "Joma",
+  "usar_plantilla": true,
+  "ruta_plantilla": "/home/ubuntu/Uploads/202526_PEDIDO_JOMA_BASKET.xlsx",
+  "hoja": "Hoja 1",
+  "normalizacion_tallas": {
+    "XXS": "2XS",
+    "XXXS": "3XS",
+    "ÚNICA": "UNICA",
+    "UNICA": "UNICA"
+  },
+  "bloques": [
+    {
+      "id": "camiseta_reversible",
+      "nombre_producto": "CAMISETA REVERSIBLE",
+      "palabras_clave": [
+        "reversible",
+        "camiseta reversible"
+      ],
+      "columna_cantidad": "B",
+      "columna_talla": "C",
+      "fila_inicial": 6,
+      "fila_final": 14,
+      "tallas_orden": [
+        "3XL",
+        "2XL",
+        "XL",
+        "L",
+        "M",
+        "S",
+        "XS",
+        "2XS",
+        "3XS"
+      ],
+      "sin_talla": false
+    },
+    {
+      "id": "pantalon_coleccion_rojo",
+      "nombre_producto": "PANTALÓN ENTRENAMIENTO",
+      "palabras_clave": [
+        "pantalón entrenamiento",
+        "pantalon entrenamiento"
+      ],
+      "columna_cantidad": "E",
+      "columna_talla": "F",
+      "fila_inicial": 6,
+      "fila_final": 14,
+      "tallas_orden": [
+        "3XL",
+        "2XL",
+        "XL",
+        "L",
+        "M",
+        "S",
+        "XS",
+        "2XS",
+        "3XS"
+      ],
+      "sin_talla": false
+    },
+    {
+      "id": "pantalon_nilo",
+      "nombre_producto": "PANTALÓN LARGO",
+      "palabras_clave": [
+        "pantalón largo",
+        "pantalon largo"
+      ],
+      "columna_cantidad": "H",
+      "columna_talla": "I",
+      "fila_inicial": 6,
+      "fila_final": 12,
+      "tallas_orden": [
+        "XL",
+        "L",
+        "M",
+        "S",
+        "XS",
+        "2XS",
+        "3XS"
+      ],
+      "sin_talla": false
+    },
+    {
+      "id": "mochila",
+      "nombre_producto": "Mochila 400235.600",
+      "palabras_clave": [
+        "mochila"
+      ],
+      "columna_cantidad": "K",
+      "columna_talla": "",
+      "fila_inicial": 6,
+      "fila_final": 6,
+      "tallas_orden": [],
+      "sin_talla": true
+    },
+    {
+      "id": "anorak_trivor",
+      "nombre_producto": "ANORAK",
+      "palabras_clave": [
+        "anorak"
+      ],
+      "columna_cantidad": "N",
+      "columna_talla": "O",
+      "fila_inicial": 6,
+      "fila_final": 10,
+      "tallas_orden": [
+        "2XL",
+        "XL",
+        "L",
+        "M"
+      ],
+      "sin_talla": false
+    },
+    {
+      "id": "sudadera_olimpiada",
+      "nombre_producto": "SUDADERA",
+      "palabras_clave": [
+        "sudadera"
+      ],
+      "columna_cantidad": "K",
+      "columna_talla": "L",
+      "fila_inicial": 18,
+      "fila_final": 26,
+      "tallas_orden": [
+        "3XL",
+        "2XL",
+        "XL",
+        "L",
+        "M",
+        "S",
+        "XS",
+        "2XS",
+        "3XS"
+      ],
+      "sin_talla": false
+    }
+  ]
+}

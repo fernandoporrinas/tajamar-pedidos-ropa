@@ -1,0 +1,23 @@
+Informe de generación de pedidos
+Fecha: 04/12/2026
+Origen usado: drive
+Entrada resuelta: /home/ubuntu/.tmp/drive_1Tij31hikNuOkAhc3nyIOrZFWk5deIntHKbivn7tQ51k_PEDIDOS_ROPA.xlsx
+Archivo Drive: ESCUELA DEPORTIVA BALONCESTO TAJAMAR 26/27
+Archivo ID: 1Tij31hikNuOkAhc3nyIOrZFWk5deIntHKbivn7tQ51k
+Hoja: PEDIDOS ROPA
+Candidato claro detectado en Drive:
+- Nombre: ESCUELA DEPORTIVA BALONCESTO TAJAMAR 26/27
+- ID: 1Tij31hikNuOkAhc3nyIOrZFWk5deIntHKbivn7tQ51k
+- Hoja sugerida: PEDIDOS ROPA
+
+Filtro de estado
+- Activo: sí
+- Estados permitidos: Pedir
+- Líneas leídas (sin cabecera): 85
+- Líneas aceptadas por estado: 14
+- Líneas descartadas por estado: 71
+  · Por estado distinto: 70
+  · Sin estado: 1
+- Líneas descartadas por prenda no mapeada: 0
+
+Sin avisos de mapeo/plantilla.

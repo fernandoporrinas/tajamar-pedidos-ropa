@@ -1,0 +1,20 @@
+{
+  "proveedores": {
+    "John Smith": {
+      "palabras_clave_prenda": [
+        "equipaciones",
+        "equipación",
+        "equipacion",
+        "camisetas equipación",
+        "camisetas equipacion",
+        "pantalón equipación",
+        "pantalon equipacion",
+        "cubre de calentamiento"
+      ]
+    },
+    "Joma": {
+      "palabras_clave_prenda": []
+    }
+  },
+  "proveedor_por_defecto": "Joma"
+}

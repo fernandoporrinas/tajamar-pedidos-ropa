@@ -1,0 +1,81 @@
+[OK] Cabecera NOMBRE existe
+[OK] Cabecera EQUIPO existe
+[OK] Cabecera ITEM existe
+[OK] Cabecera TALLA existe
+[OK] Cabecera NÚMERO existe
+[OK] Cabecera ESTADO existe
+[OK] Informe incluye líneas leídas :: 85
+[OK] Líneas leídas reportadas >= líneas no vacías :: reporte=85, no_vacias=84
+[OK] Solo 12 líneas con estado PEDIR :: 12
+[OK] Informe aceptadas por estado = 12 :: 12
+[OK] Informe no mapeadas coincide :: reporte=0, esperado=0
+[OK] Filas PEDIR mapeadas + no mapeadas = 12 :: mapeadas=12, nomap=0
+[OK] Equipaciones en John Smith agrupadas por dorsal :: excel=9 esperado=9
+[OK] Dorsal 17 existe
+[OK] JS 17 principal_camiseta=1 :: got=1
+[OK] JS 17 principal_pantalon=1 :: got=1
+[OK] JS 17 alternativa_camiseta=0 :: got=0
+[OK] JS 17 alternativa_pantalon=0 :: got=0
+[OK] Dorsal - existe
+[OK] JS - principal_camiseta=0 :: got=0
+[OK] JS - principal_pantalon=1 :: got=1
+[OK] JS - alternativa_camiseta=0 :: got=0
+[OK] JS - alternativa_pantalon=0 :: got=0
+[OK] Dorsal 1 existe
+[OK] JS 1 principal_camiseta=1 :: got=1
+[OK] JS 1 principal_pantalon=1 :: got=1
+[OK] JS 1 alternativa_camiseta=0 :: got=0
+[OK] JS 1 alternativa_pantalon=0 :: got=0
+[OK] Dorsal 71 existe
+[OK] JS 71 principal_camiseta=1 :: got=1
+[OK] JS 71 principal_pantalon=1 :: got=1
+[OK] JS 71 alternativa_camiseta=0 :: got=0
+[OK] JS 71 alternativa_pantalon=0 :: got=0
+[OK] Dorsal 11 existe
+[OK] JS 11 principal_camiseta=1 :: got=1
+[OK] JS 11 principal_pantalon=1 :: got=1
+[OK] JS 11 alternativa_camiseta=0 :: got=0
+[OK] JS 11 alternativa_pantalon=0 :: got=0
+[OK] Dorsal 25 existe
+[OK] JS 25 principal_camiseta=1 :: got=1
+[OK] JS 25 principal_pantalon=1 :: got=1
+[OK] JS 25 alternativa_camiseta=0 :: got=0
+[OK] JS 25 alternativa_pantalon=0 :: got=0
+[OK] Dorsal 90 existe
+[OK] JS 90 principal_camiseta=1 :: got=1
+[OK] JS 90 principal_pantalon=1 :: got=1
+[OK] JS 90 alternativa_camiseta=0 :: got=0
+[OK] JS 90 alternativa_pantalon=0 :: got=0
+[OK] Dorsal 28 existe
+[OK] JS 28 principal_camiseta=1 :: got=1
+[OK] JS 28 principal_pantalon=1 :: got=1
+[OK] JS 28 alternativa_camiseta=0 :: got=0
+[OK] JS 28 alternativa_pantalon=0 :: got=0
+[OK] Dorsal 12 existe
+[OK] JS 12 principal_camiseta=1 :: got=1
+[OK] JS 12 principal_pantalon=1 :: got=1
+[OK] JS 12 alternativa_camiseta=0 :: got=0
+[OK] JS 12 alternativa_pantalon=0 :: got=0
+[OK] Cubre XL en bloque cubres_sin_serigrafia localizado
+[OK] Cubre cubres_sin_serigrafia XL=1 :: got=1
+[OK] Joma pantalon_coleccion_rojo talla M localizada
+[OK] Joma pantalon_coleccion_rojo talla M=1 :: got=1
+[OK] Joma anorak_trivor talla L localizada
+[OK] Joma anorak_trivor talla L=1 :: got=1
+[OK] Combinadas JS intactas
+[OK] Combinadas Joma intactas
+[OK] Estilo JS A3 intacto
+[OK] Estilo JS B2 intacto
+[OK] Estilo JS D2 intacto
+[OK] Estilo JS G2 intacto
+[OK] Estilo JS H2 intacto
+[OK] Estilo JS J2 intacto
+[OK] Estilo JS K2 intacto
+[OK] Estilo Joma B4 intacto
+[OK] Estilo Joma E4 intacto
+[OK] Estilo Joma H4 intacto
+[OK] Estilo Joma K4 intacto
+[OK] Estilo Joma N4 intacto
+[OK] Estilo Joma K16 intacto
+[OK] JS sin escrituras fuera de zonas de datos
+[OK] Joma sin escrituras fuera de zonas de datos

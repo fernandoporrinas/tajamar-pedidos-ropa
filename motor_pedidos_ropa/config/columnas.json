@@ -1,0 +1,11 @@
+{
+  "equipo_categoria": ["EQUIPO", "Equipo/Categoría", "Equipo", "Categoría", "Categoria", "Equipo Categoria"],
+  "jugador": ["NOMBRE", "Jugador", "Nombre Jugador", "Nombre"],
+  "dorsal": ["NÚMERO", "NUMERO", "Dorsal", "Número", "Numero", "Nº", "N"],
+  "prenda": ["ITEM", "ÍTEM", "Prenda", "Artículo", "Articulo", "Producto"],
+  "talla": ["TALLA", "Talla", "Size"],
+  "cantidad": ["CANTIDAD", "Cantidad", "Unidades", "Qty"],
+  "nombre_estampar": ["Nombre a estampar", "Nombre Estampar", "Estampación", "Estampacion"],
+  "observaciones": ["Observaciones", "Notas", "Comentarios"],
+  "estado": ["ESTADO", "Estado", "Estatus", "Status", "Acción", "Accion"]
+}

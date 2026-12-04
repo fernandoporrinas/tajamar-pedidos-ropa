@@ -1,0 +1,10 @@
+EJECUCIÓN LOCAL DEL GENERADOR (sin Drive real)
+
+Archivo John Smith: /home/ubuntu/template_workbench/verificacion/pedido_john_smith_04-12-2026.xlsx
+Archivo Joma: /home/ubuntu/template_workbench/verificacion/pedido_joma_04-12-2026.xlsx
+
+nombres_ok: OK
+guiones_ok: OK
+fecha_ok: OK
+tallas_dorsal_ok: OK
+cubres_ok: OK
